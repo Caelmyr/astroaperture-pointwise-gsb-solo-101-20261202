@@ -11,6 +11,7 @@ from image_lab import create_app as preparation_app
 from image_lab.validation import Invalid, object_value
 
 from . import comparison, demo, photometry, raster, reporting
+from .guide_web import create_guide_app
 from .workspace import Workspace, find, target
 
 
@@ -143,5 +144,6 @@ def create_app(root):
         project = app.extensions['frames'].add(draft['id'], draft['revision'], [asset['id']])['project']
         return jsonify(url=f"/prepare?project={project['id']}"), 201
 
+    app.register_blueprint(create_guide_app(root))
     app.register_blueprint(api)
     return app

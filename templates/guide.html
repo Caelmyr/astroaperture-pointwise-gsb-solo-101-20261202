@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141b25">
+  <title>窄幅导星单 · AstroAperture</title>
+  <link rel="stylesheet" href="/static/astro.css">
+  <link rel="stylesheet" href="/static/guide.css">
+  <script src="/static/guide.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/astro/guide/" aria-label="窄幅导星单"><span class="mark" aria-hidden="true">✦</span><span>AstroAperture<small>窄幅导星单</small></span></a>
+    <div class="mast-tools"><a href="/">星野测光台</a><button id="fillSample" class="secondary">填入样卡</button><button id="analyzeCard" class="primary">分析工卡</button></div>
+  </header>
+  <div class="app-shell guide-shell">
+    <aside class="library">
+      <div class="library-top"><h2>已存工卡</h2><div id="cardList" class="field-list"></div></div>
+    </aside>
+    <main>
+      <section id="intro" class="empty">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <h1>从一张窄幅导星工卡开始</h1>
+        <p>录入旧寻星镜的几何、孔径、标准亮星站号与旧原片原码，工作台按原孔径测光，用全部实亮与实暗共同排除整数移位和东西向，再规划下一条扫描带。</p>
+        <button id="introSample" class="secondary">用题面样卡试算</button>
+      </section>
+
+      <div id="desk" hidden>
+        <div class="project-head">
+          <div><h1 id="cardName"></h1><p id="cardFacts" class="muted"></p></div>
+          <div class="head-actions">
+            <a id="oldDownload" class="secondary" download>下载旧原片 16 位 PNG</a>
+          </div>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <div class="guide-grid">
+          <section class="result-card span-2">
+            <div class="section-head"><h2>旧原片测光（原孔径，扣天空）</h2><div id="oldLegend" class="legend"></div></div>
+            <div class="strip-view"><img id="oldPreview" alt="旧窄幅原片拉伸预览"></div>
+            <div id="oldGroups" class="group-lines"></div>
+            <details class="reading-details">
+              <summary>逐站孔径读数（净光 / 天空中位 / 峰值 / 状态）</summary>
+              <div id="oldReadings" class="reading-grid"></div>
+            </details>
+          </section>
+
+          <section class="result-card">
+            <div class="section-head"><h2>摆位候选排除</h2><div class="muted">原点 × 东西向</div></div>
+            <p id="originVerdict" class="verdict"></p>
+            <table id="candidateTable"><thead><tr><th>原点（原站30→天图）</th><th>方向</th><th>判定</th></tr></thead><tbody></tbody></table>
+            <div id="candidateConflicts" class="conflict-box"></div>
+          </section>
+
+          <section class="result-card span-2">
+            <div class="section-head"><h2>下一条扫描带规划</h2><div id="planMeta" class="muted"></div></div>
+            <div id="planVerdict" class="verdict strong"></div>
+            <div class="plan-controls">
+              <label class="input-label">真起站（仅签一张）
+                <input id="startInput" type="number">
+              </label>
+              <button id="signSheet" class="primary">保存本次观测 · 签发拍摄单</button>
+            </div>
+            <table id="startTable"><thead><tr><th>起站</th><th>目标天区保证</th><th>方向可鉴别</th><th>鉴别站</th><th>目标对应原站</th></tr></thead><tbody></tbody></table>
+            <div id="sheetBox" class="sheet-box" hidden></div>
+          </section>
+
+          <section class="result-card span-2">
+            <div class="section-head"><h2>独立回片核验（普通导入）</h2><div class="muted">同一架 · 坐标不变 · 原孔径</div></div>
+            <form id="returnForm" class="return-form">
+              <label class="input-label">回片实际覆盖原站（空格或逗号分隔）
+                <input id="coveredInput" placeholder="例如 25 26 27 28 29 30 31 32 33 34 35">
+              </label>
+              <label class="input-label">线性 16 位灰度 PNG / TIFF
+                <input id="returnFile" type="file" accept=".png,.tif,.tiff" required>
+              </label>
+              <p id="returnMessage" class="muted" role="status"></p>
+              <button class="secondary" type="submit">导入回片并核验</button>
+            </form>
+            <div id="returnResult"></div>
+            <details class="reading-details">
+              <summary>历次回片留档</summary>
+              <div id="returnHistory" class="reading-grid"></div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="cardDialog">
+    <form id="cardForm">
+      <div class="section-head"><h2>导星工卡录入</h2><button type="button" class="tool close-dialog" aria-label="关闭">×</button></div>
+      <div class="field-row">
+        <label class="input-label">名称<input name="name" required></label>
+      </div>
+      <div class="form-grid">
+        <label class="input-label">站距 slope（像素/站）<input name="slope" type="number" step="0.1" required></label>
+        <label class="input-label">X 截距<input name="intercept_x" type="number" step="0.1" required></label>
+        <label class="input-label">Y 坐标<input name="intercept_y" type="number" step="0.1" required></label>
+        <label class="input-label">画幅宽<input name="frame_width" type="number" required></label>
+        <label class="input-label">画幅高<input name="frame_height" type="number" required></label>
+        <label class="input-label">背景 ADU<input name="background" type="number" required></label>
+        <label class="input-label">孔径半径<input name="radius" type="number" min="2" required></label>
+        <label class="input-label">天空环内半径<input name="inner" type="number" min="3" required></label>
+        <label class="input-label">天空环外半径<input name="outer" type="number" min="5" required></label>
+        <label class="input-label">旧覆盖起站<input name="old_start" type="number" required></label>
+        <label class="input-label">旧覆盖止站<input name="old_end" type="number" required></label>
+        <label class="input-label">亮标线 ADU（≥）<input name="bright_threshold" type="number" required></label>
+        <label class="input-label">暗标线 ADU（≤）<input name="dark_threshold" type="number" required></label>
+        <label class="input-label">原点候选起<input name="anchor_start" type="number" required></label>
+        <label class="input-label">原点候选止<input name="anchor_end" type="number" required></label>
+        <label class="input-label">目标天图站<input name="target_sky" type="number" required></label>
+        <label class="input-label">允许起站下限<input name="scan_min_start" type="number" required></label>
+        <label class="input-label">允许起站上限<input name="scan_max_start" type="number" required></label>
+        <label class="input-label">实扫站数（含起站）<input name="scan_length" type="number" min="1" required></label>
+      </div>
+      <label class="input-label">标准亮星天图站号（空格/逗号分隔）<input name="standard_stars" required></label>
+      <label class="input-label">旧片中心原码（JSON：站号→ADU；缺码站留缺）
+        <textarea name="raw_codes" rows="4" spellcheck="false"></textarea>
+      </label>
+      <p id="cardFormMessage" class="muted" role="status"></p>
+      <div class="dialog-actions"><button class="primary" type="submit">分析并存工卡</button></div>
+    </form>
+  </dialog>
+  <div id="globalStatus" class="toast" role="status" hidden></div>
+</body>
+</html>
